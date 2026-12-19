@@ -133,6 +133,15 @@ export const make = Effect.gen(function* () {
   const userDataPath = yield* DesktopUserData.resolveUserDataPath(environment);
   yield* electronApp.setPath("userData", userDataPath);
 
+  // Keep the shared single-instance lock, but separate cookies encrypted by the local app.
+  const localBuild = environment.isPackaged && environment.branding.stageLabel === "Dev";
+  if (localBuild) {
+    yield* electronApp.setPath(
+      "sessionData",
+      path.join(environment.appDataDirectory, "t3code-zxv"),
+    );
+  }
+
   const env = yield* HostProcess.Environment;
   const execPath =
     (environment.platform === "linux" ? env.APPIMAGE?.trim() : undefined) ||
@@ -173,7 +182,7 @@ export const make = Effect.gen(function* () {
     Effect.try({
       try: () =>
         createDesktopClerkBridge(
-          path.resolve(environment.stateDir, "clerk"),
+          path.resolve(environment.stateDir, localBuild ? "clerk-zxv" : "clerk"),
           environment.isDevelopment,
         ),
       catch: (cause) =>

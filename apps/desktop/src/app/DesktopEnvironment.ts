@@ -171,8 +171,9 @@ const make = Effect.fn("desktop.environment.make")(function* (
     input.isPackaged && input.platform === "win32"
       ? path.join(input.resourcesPath, "server.asar")
       : appRoot;
+  // Distinguish the local bundle in the switch dialog while retaining the packaged profile.
   const branding = resolveDesktopAppBranding({
-    isDevelopment,
+    isDevelopment: isDevelopment || input.appPath.includes("/T3 Code Dev.app/"),
     appVersion: input.appVersion,
   });
   const displayName = branding.displayName;

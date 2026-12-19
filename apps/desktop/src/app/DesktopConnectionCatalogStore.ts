@@ -378,7 +378,12 @@ export const make = Effect.gen(function* () {
   const safeStorage = yield* ElectronSafeStorage.ElectronSafeStorage;
   const random = yield* SecureRandom.SecureRandom;
   const savedEnvironments = yield* DesktopSavedEnvironments.DesktopSavedEnvironments;
-  const catalogPath = path.join(environment.stateDir, "connection-catalog.json");
+  // The local macOS bundle has its own Keychain identity.
+  const localBuild = environment.isPackaged && environment.branding.stageLabel === "Dev";
+  const catalogPath = path.join(
+    environment.stateDir,
+    localBuild ? "connection-catalog-zxv.json" : "connection-catalog.json",
+  );
   const encryptionAvailable = safeStorage.isEncryptionAvailable.pipe(
     Effect.mapError(
       (cause) =>
